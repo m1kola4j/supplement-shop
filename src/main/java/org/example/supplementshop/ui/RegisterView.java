@@ -24,9 +24,6 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
-/**
- * Widok rejestracji - po rejestracji automatyczne logowanie i przekierowanie.
- */
 @Route("register")
 @PageTitle("Rejestracja | Supplement Shop")
 @AnonymousAllowed
@@ -108,7 +105,6 @@ public class RegisterView extends VerticalLayout {
         }
 
         try {
-            // Rejestracja
             String rawPassword = password.getValue();
             userService.registerUser(
                 email.getValue(),
@@ -117,27 +113,23 @@ public class RegisterView extends VerticalLayout {
                 lastName.getValue()
             );
             
-            // Automatyczne logowanie po rejestracji
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email.getValue(), rawPassword)
             );
             
-            // Zapisz w SecurityContext
             SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(authentication);
             SecurityContextHolder.setContext(securityContext);
             
-            // Zapisz w sesji HTTP - to jest kluczowe!
             HttpServletRequest request = VaadinServletRequest.getCurrent().getHttpServletRequest();
             request.getSession().setAttribute(
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, 
                 securityContext
             );
             
-            Notification.show("Rejestracja udana! Witaj w sklepie!", 2000, Notification.Position.MIDDLE)
+            Notification.show("Rejestracja udana!", 2000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             
-            // Pelne przeladowanie strony zeby sesja sie zaktualizowala
             UI.getCurrent().getPage().setLocation("/");
             
         } catch (RuntimeException e) {

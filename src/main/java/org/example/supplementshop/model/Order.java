@@ -12,7 +12,6 @@ import java.util.List;
 
 /**
  * Encja zamowienia.
- * Przechowuje informacje o zamowieniu zlozonym przez uzytkownika.
  */
 @Entity
 @Table(name = "orders")
@@ -25,7 +24,7 @@ public class Order {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
@@ -33,12 +32,35 @@ public class Order {
     private LocalDateTime orderDate;
 
     @Column(nullable = false)
-    private String status; // PENDING, COMPLETED, CANCELLED
+    private String status;
 
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(nullable = false)
+    private String deliveryFirstName;
+    
+    @Column(nullable = false)
+    private String deliveryLastName;
+    
+    @Column(nullable = false)
+    private String deliveryStreet;
+    
+    @Column(nullable = false)
+    private String deliveryCity;
+    
+    @Column(nullable = false)
+    private String deliveryPostalCode;
+    
+    @Column(nullable = false)
+    private String deliveryPhone;
+    
+    @Column
+    private String notes;
+    
+    @Column(nullable = false)
+    private String paymentMethod;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
 }
-

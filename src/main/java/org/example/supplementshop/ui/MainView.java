@@ -92,7 +92,6 @@ public class MainView extends VerticalLayout {
         header.getStyle().set("border-radius", "8px");
 
         if (isLoggedIn()) {
-            // ZALOGOWANY - pokaz koszyk
             Button cartButton = new Button(new Icon(VaadinIcon.CART));
             cartButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("koszyk")));
             
@@ -121,6 +120,10 @@ public class MainView extends VerticalLayout {
             
             header.add(cartLayout, welcomeText);
             
+            Button ordersButton = new Button("Moje zamowienia");
+            ordersButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("moje-zamowienia")));
+            header.add(ordersButton);
+            
             boolean isAdmin = auth.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
             
@@ -137,7 +140,6 @@ public class MainView extends VerticalLayout {
             header.add(logoutButton);
             
         } else {
-            // NIEZALOGOWANY - bez koszyka
             Button loginButton = new Button("Zaloguj");
             loginButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("login")));
             loginButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -194,7 +196,6 @@ public class MainView extends VerticalLayout {
 
         card.add(category, name, description, price, stock);
 
-        // Przycisk TYLKO DLA ZALOGOWANYCH
         if (isLoggedIn()) {
             Button addToCartButton = new Button("Dodaj do koszyka", new Icon(VaadinIcon.CART));
             addToCartButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
