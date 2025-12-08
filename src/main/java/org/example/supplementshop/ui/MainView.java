@@ -7,25 +7,27 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.example.supplementshop.model.Product;
 import org.example.supplementshop.model.User;
+import org.example.supplementshop.service.CartService;
 import org.example.supplementshop.service.ProductService;
 import org.example.supplementshop.service.UserService;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Glowny widok aplikacji - strona z lista produktow.
- */
 @Route("")
 @PageTitle("Supplement Shop - Strona Glowna")
 @AnonymousAllowed
@@ -33,13 +35,13 @@ public class MainView extends VerticalLayout {
 
     private final ProductService productService;
     private final UserService userService;
-    private final AuthenticationContext authContext;
+    private final CartService cartService;
+    private Span cartCountSpan;
 
-    public MainView(ProductService productService, UserService userService, 
-                   AuthenticationContext authContext) {
+    public MainView(ProductService productService, UserService userService, CartService cartService) {
         this.productService = productService;
         this.userService = userService;
-        this.authContext = authContext;
+        this.cartService = cartService;
         
         setSizeFull();
         setPadding(true);
@@ -74,6 +76,12 @@ public class MainView extends VerticalLayout {
         add(productsGrid);
     }
 
+    private boolean isLoggedIn() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() && 
+               !"anonymousUser".equals(auth.getPrincipal());
+    }
+
     private HorizontalLayout createHeader() {
         HorizontalLayout header = new HorizontalLayout();
         header.setWidthFull();
@@ -83,46 +91,70 @@ public class MainView extends VerticalLayout {
         header.getStyle().set("background", "#f5f5f5");
         header.getStyle().set("border-radius", "8px");
 
-        Optional<UserDetails> maybeUser = authContext.getAuthenticatedUser(UserDetails.class);
-        
-        if (maybeUser.isPresent()) {
-            UserDetails userDetails = maybeUser.get();
-            Optional<User> user = userService.findByEmail(userDetails.getUsername());
+        if (isLoggedIn()) {
+            // ZALOGOWANY - pokaz koszyk
+            Button cartButton = new Button(new Icon(VaadinIcon.CART));
+            cartButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("koszyk")));
+            
+            cartCountSpan = new Span(String.valueOf(cartService.getTotalItemsCount()));
+            cartCountSpan.getStyle().set("background", "#1976d2");
+            cartCountSpan.getStyle().set("color", "white");
+            cartCountSpan.getStyle().set("border-radius", "50%");
+            cartCountSpan.getStyle().set("padding", "2px 8px");
+            cartCountSpan.getStyle().set("font-size", "12px");
+            cartCountSpan.getStyle().set("margin-left", "5px");
+            
+            HorizontalLayout cartLayout = new HorizontalLayout(cartButton, cartCountSpan);
+            cartLayout.setAlignItems(Alignment.CENTER);
+            cartLayout.setSpacing(false);
+            cartLayout.getStyle().set("margin-right", "20px");
+            
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String email = auth.getName();
+            Optional<User> user = userService.findByEmail(email);
             
             String displayName = user.map(u -> u.getFirstName() + " " + u.getLastName())
-                    .orElse(userDetails.getUsername());
+                    .orElse(email);
             
             Span welcomeText = new Span("Witaj, " + displayName + "!");
             welcomeText.getStyle().set("margin-right", "15px");
             
-            boolean isAdmin = userDetails.getAuthorities().stream()
+            header.add(cartLayout, welcomeText);
+            
+            boolean isAdmin = auth.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
             
             if (isAdmin) {
-                Button adminButton = new Button("Panel Admina", e -> 
-                    getUI().ifPresent(ui -> ui.navigate("admin")));
+                Button adminButton = new Button("Panel Admina");
+                adminButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("admin")));
                 adminButton.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
-                header.add(welcomeText, adminButton);
-            } else {
-                header.add(welcomeText);
+                header.add(adminButton);
             }
             
-            Button logoutButton = new Button("Wyloguj", e -> authContext.logout());
+            Button logoutButton = new Button("Wyloguj");
             logoutButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            logoutButton.addClickListener(e -> getUI().ifPresent(ui -> ui.getPage().setLocation("/do-logout")));
             header.add(logoutButton);
             
         } else {
-            Button loginButton = new Button("Zaloguj", e -> 
-                getUI().ifPresent(ui -> ui.navigate("login")));
+            // NIEZALOGOWANY - bez koszyka
+            Button loginButton = new Button("Zaloguj");
+            loginButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("login")));
             loginButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             
-            Button registerButton = new Button("Zarejestruj", e -> 
-                getUI().ifPresent(ui -> ui.navigate("register")));
+            Button registerButton = new Button("Zarejestruj");
+            registerButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("register")));
             
             header.add(loginButton, registerButton);
         }
         
         return header;
+    }
+
+    private void updateCartCount() {
+        if (cartCountSpan != null) {
+            cartCountSpan.setText(String.valueOf(cartService.getTotalItemsCount()));
+        }
     }
 
     private Div createProductCard(Product product) {
@@ -159,8 +191,24 @@ public class MainView extends VerticalLayout {
         stock.getStyle().set("font-size", "12px");
         stock.getStyle().set("display", "block");
         stock.getStyle().set("margin-top", "5px");
-        
+
         card.add(category, name, description, price, stock);
+
+        // Przycisk TYLKO DLA ZALOGOWANYCH
+        if (isLoggedIn()) {
+            Button addToCartButton = new Button("Dodaj do koszyka", new Icon(VaadinIcon.CART));
+            addToCartButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            addToCartButton.setWidthFull();
+            addToCartButton.getStyle().set("margin-top", "15px");
+            addToCartButton.addClickListener(e -> {
+                cartService.addToCart(product);
+                updateCartCount();
+                Notification.show("Dodano do koszyka: " + product.getName(), 2000, Notification.Position.BOTTOM_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            });
+            card.add(addToCartButton);
+        }
+        
         return card;
     }
 }

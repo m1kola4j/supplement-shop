@@ -1,5 +1,6 @@
 package org.example.supplementshop.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
@@ -13,12 +14,16 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 /**
  * Widok logowania z polem Email.
@@ -70,8 +75,22 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver {
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email.getValue(), password.getValue())
             );
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            getUI().ifPresent(ui -> ui.navigate(""));
+            
+            // Zapisz w SecurityContext
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(authentication);
+            SecurityContextHolder.setContext(securityContext);
+            
+            // Zapisz w sesji HTTP - kluczowe!
+            HttpServletRequest request = VaadinServletRequest.getCurrent().getHttpServletRequest();
+            request.getSession().setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, 
+                securityContext
+            );
+            
+            // Pelne przeladowanie strony
+            UI.getCurrent().getPage().setLocation("/");
+            
         } catch (AuthenticationException e) {
             Notification.show("Nieprawidlowy email lub haslo", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);

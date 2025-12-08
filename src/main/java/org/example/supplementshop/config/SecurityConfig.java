@@ -26,7 +26,18 @@ public class SecurityConfig extends VaadinWebSecurity {
         );
         
         http.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-        http.csrf(csrf -> csrf.ignoringRequestMatchers(new AntPathRequestMatcher("/h2-console/**")));
+        http.csrf(csrf -> csrf
+            .ignoringRequestMatchers(new AntPathRequestMatcher("/h2-console/**"))
+            .ignoringRequestMatchers(new AntPathRequestMatcher("/do-logout"))
+        );
+        
+        // Logout - uzywamy /do-logout zeby Vaadin nie przechwytywal
+        http.logout(logout -> logout
+            .logoutRequestMatcher(new AntPathRequestMatcher("/do-logout", "GET"))
+            .logoutSuccessUrl("/")
+            .invalidateHttpSession(true)
+            .deleteCookies("JSESSIONID")
+        );
         
         super.configure(http);
         setLoginView(http, LoginView.class);

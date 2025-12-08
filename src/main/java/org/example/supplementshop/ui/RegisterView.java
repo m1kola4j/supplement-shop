@@ -1,5 +1,6 @@
 package org.example.supplementshop.ui;
 
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
@@ -12,12 +13,16 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.supplementshop.service.UserService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
 /**
  * Widok rejestracji - po rejestracji automatyczne logowanie i przekierowanie.
@@ -116,13 +121,24 @@ public class RegisterView extends VerticalLayout {
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email.getValue(), rawPassword)
             );
-            SecurityContextHolder.getContext().setAuthentication(authentication);
             
-            Notification.show("Rejestracja udana! Witaj w sklepie!", 3000, Notification.Position.MIDDLE)
+            // Zapisz w SecurityContext
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
+            securityContext.setAuthentication(authentication);
+            SecurityContextHolder.setContext(securityContext);
+            
+            // Zapisz w sesji HTTP - to jest kluczowe!
+            HttpServletRequest request = VaadinServletRequest.getCurrent().getHttpServletRequest();
+            request.getSession().setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, 
+                securityContext
+            );
+            
+            Notification.show("Rejestracja udana! Witaj w sklepie!", 2000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             
-            // Przekierowanie do strony glownej
-            getUI().ifPresent(ui -> ui.navigate(""));
+            // Pelne przeladowanie strony zeby sesja sie zaktualizowala
+            UI.getCurrent().getPage().setLocation("/");
             
         } catch (RuntimeException e) {
             Notification.show(e.getMessage(), 3000, Notification.Position.MIDDLE)
