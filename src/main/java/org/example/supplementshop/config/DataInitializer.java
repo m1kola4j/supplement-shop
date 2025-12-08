@@ -110,6 +110,7 @@ public class DataInitializer implements CommandLineRunner {
         admin.setFirstName("Admin");
         admin.setLastName("Sklepu");
         admin.setRole("ADMIN");
+        admin.setBlocked(false);
         userRepository.save(admin);
         
         User user = new User();
@@ -118,6 +119,7 @@ public class DataInitializer implements CommandLineRunner {
         user.setFirstName("Jan");
         user.setLastName("Kowalski");
         user.setRole("USER");
+        user.setBlocked(false);
         userRepository.save(user);
     }
 }

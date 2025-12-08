@@ -30,7 +30,7 @@ public class AdminView extends VerticalLayout {
 
         H1 title = new H1("Panel Administratora");
         
-        Button backButton = new Button("Wroc do sklepu", new Icon(VaadinIcon.ARROW_LEFT));
+        Button backButton = new Button("Wróć do sklepu", new Icon(VaadinIcon.ARROW_LEFT));
         backButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("")));
         
         header.add(title, backButton);
@@ -43,39 +43,31 @@ public class AdminView extends VerticalLayout {
         menuLayout.getStyle().set("gap", "30px");
         menuLayout.getStyle().set("flex-wrap", "wrap");
 
-        // Kafelek - Zamowienia
+        // Kafelek - Zamówienia
         VerticalLayout ordersCard = createMenuCard(
             VaadinIcon.CART,
-            "Zamowienia",
-            "Zarzadzaj zamowieniami klientow",
+            "Zamówienia",
+            "Zarządzaj zamówieniami klientów",
             "admin/zamowienia"
         );
 
-        // Kafelek - Produkty (placeholder)
+        // Kafelek - Produkty
         VerticalLayout productsCard = createMenuCard(
             VaadinIcon.PACKAGE,
             "Produkty",
-            "Zarzadzaj produktami w sklepie",
+            "Zarządzaj produktami w sklepie",
             "admin/produkty"
         );
 
-        // Kafelek - Uzytkownicy (placeholder)
+        // Kafelek - Użytkownicy
         VerticalLayout usersCard = createMenuCard(
             VaadinIcon.USERS,
-            "Uzytkownicy",
-            "Zarzadzaj uzytkownikami",
+            "Użytkownicy",
+            "Zarządzaj użytkownikami",
             "admin/uzytkownicy"
         );
 
-        // Kafelek - Kategorie (placeholder)
-        VerticalLayout categoriesCard = createMenuCard(
-            VaadinIcon.FOLDER,
-            "Kategorie",
-            "Zarzadzaj kategoriami produktow",
-            "admin/kategorie"
-        );
-
-        menuLayout.add(ordersCard, productsCard, usersCard, categoriesCard);
+        menuLayout.add(ordersCard, productsCard, usersCard);
         add(menuLayout);
     }
 

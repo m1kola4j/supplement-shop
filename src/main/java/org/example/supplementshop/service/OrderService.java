@@ -102,7 +102,7 @@ public class OrderService {
             order.setStatus(status);
             return orderRepository.save(order);
         }
-        throw new RuntimeException("Zamowienie nie znalezione");
+        throw new RuntimeException("Zamówienie nie znalezione");
     }
     
     /**

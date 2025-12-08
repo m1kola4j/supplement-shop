@@ -5,10 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Encja uzytkownika systemu.
- * Przechowuje dane logowania oraz role (USER/ADMIN).
- */
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "users")
 @Data
@@ -34,5 +32,15 @@ public class User {
 
     @Column(nullable = false)
     private String role; // USER lub ADMIN
-}
 
+    @Column(nullable = false)
+    private boolean blocked = false;
+
+    @Column
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
+}

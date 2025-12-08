@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Route("moje-zamowienia")
-@PageTitle("Moje zamowienia - Supplement Shop")
+@PageTitle("Moje zamówienia - Supplement Shop")
 @PermitAll
 public class MyOrdersView extends VerticalLayout {
 
@@ -42,13 +42,13 @@ public class MyOrdersView extends VerticalLayout {
         setSizeFull();
         setPadding(true);
 
-        add(new H1("Moje zamowienia"));
+        add(new H1("Moje zamówienia"));
 
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> userOpt = userService.findByEmail(email);
 
         if (userOpt.isEmpty()) {
-            add(new Paragraph("Blad: uzytkownik nie znaleziony"));
+            add(new Paragraph("Błąd: użytkownik nie znaleziony"));
             return;
         }
 
@@ -56,8 +56,8 @@ public class MyOrdersView extends VerticalLayout {
         List<Order> orders = orderService.getOrdersByUser(user);
 
         if (orders.isEmpty()) {
-            add(new Paragraph("Nie masz jeszcze zadnych zamowien."));
-            Button shopButton = new Button("Przejdz do sklepu", e -> UI.getCurrent().navigate(""));
+            add(new Paragraph("Nie masz jeszcze żadnych zamówień."));
+            Button shopButton = new Button("Przejdź do sklepu", e -> UI.getCurrent().navigate(""));
             shopButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             add(shopButton);
             return;
@@ -117,7 +117,7 @@ public class MyOrdersView extends VerticalLayout {
             return status;
         }).setHeader("Status").setWidth("120px").setFlexGrow(0);
 
-        grid.addColumn(order -> order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl")
+        grid.addColumn(order -> order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł")
                 .setHeader("Kwota")
                 .setWidth("100px")
                 .setFlexGrow(0);
@@ -131,12 +131,12 @@ public class MyOrdersView extends VerticalLayout {
         detailsLayout.getStyle().set("background", "#f9f9f9");
         detailsLayout.getStyle().set("border-radius", "8px");
         detailsLayout.getStyle().set("padding", "20px");
-        detailsLayout.add(new Paragraph("Wybierz zamowienie z listy aby zobaczyc szczegoly."));
+        detailsLayout.add(new Paragraph("Wybierz zamówienie z listy, aby zobaczyć szczegóły."));
 
         mainLayout.add(listLayout, detailsLayout);
         add(mainLayout);
 
-        Button backButton = new Button("Wroc do sklepu", e -> UI.getCurrent().navigate(""));
+        Button backButton = new Button("Wróć do sklepu", e -> UI.getCurrent().navigate(""));
         backButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         add(backButton);
     }
@@ -144,7 +144,7 @@ public class MyOrdersView extends VerticalLayout {
     private void showOrderDetails(Order order) {
         detailsLayout.removeAll();
 
-        detailsLayout.add(new H3("Zamowienie #" + order.getId()));
+        detailsLayout.add(new H3("Zamówienie #" + order.getId()));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
         detailsLayout.add(new Paragraph("Data: " + order.getOrderDate().format(formatter)));
@@ -161,7 +161,7 @@ public class MyOrdersView extends VerticalLayout {
 
             Span itemName = new Span(item.getProduct().getName() + " x" + item.getQuantity());
             Span itemPrice = new Span(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
-                    .setScale(2, RoundingMode.HALF_UP) + " zl");
+                    .setScale(2, RoundingMode.HALF_UP) + " zł");
 
             itemRow.add(itemName, itemPrice);
             detailsLayout.add(itemRow);
@@ -175,7 +175,7 @@ public class MyOrdersView extends VerticalLayout {
 
         Span totalLabel = new Span("RAZEM:");
         totalLabel.getStyle().set("font-weight", "bold");
-        Span totalPrice = new Span(order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+        Span totalPrice = new Span(order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         totalPrice.getStyle().set("font-weight", "bold");
         totalPrice.getStyle().set("color", "#2e7d32");
 
@@ -195,10 +195,10 @@ public class MyOrdersView extends VerticalLayout {
 
         String paymentDisplay = switch (order.getPaymentMethod()) {
             case "PRZELEW" -> "Przelew bankowy";
-            case "PRZY_ODBIORZE" -> "Platnosc przy odbiorze";
+            case "PRZY_ODBIORZE" -> "Płatność przy odbiorze";
             case "BLIK" -> "BLIK";
             default -> order.getPaymentMethod();
         };
-        detailsLayout.add(new Paragraph("Platnosc: " + paymentDisplay));
+        detailsLayout.add(new Paragraph("Płatność: " + paymentDisplay));
     }
 }

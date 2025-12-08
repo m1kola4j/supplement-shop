@@ -43,7 +43,7 @@ public class CartView extends VerticalLayout {
         setJustifyContentMode(JustifyContentMode.START);
         setPadding(true);
 
-        add(new H1("Twoj koszyk"));
+        add(new H1("Twój koszyk"));
 
         cartItemsLayout = new VerticalLayout();
         cartItemsLayout.setWidth("80%");
@@ -66,7 +66,7 @@ public class CartView extends VerticalLayout {
             UI.getCurrent().navigate(MainView.class));
         continueShoppingButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
 
-        Button checkoutButton = new Button("Zloz zamowienie", e -> {
+        Button checkoutButton = new Button("Złóż zamówienie", e -> {
             if (cartService.isEmpty()) {
                 Notification.show("Koszyk jest pusty!", 3000, Notification.Position.MIDDLE)
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -87,7 +87,7 @@ public class CartView extends VerticalLayout {
         cartItemsLayout.removeAll();
         
         if (cartService.isEmpty()) {
-            Paragraph emptyMsg = new Paragraph("Twoj koszyk jest pusty.");
+            Paragraph emptyMsg = new Paragraph("Twój koszyk jest pusty.");
             emptyMsg.getStyle().set("color", "gray");
             emptyMsg.getStyle().set("font-size", "1.2em");
             cartItemsLayout.add(emptyMsg);
@@ -98,7 +98,7 @@ public class CartView extends VerticalLayout {
                 Integer quantity = entry.getValue();
                 cartItemsLayout.add(createCartItemRow(product, quantity));
             }
-            totalPriceSpan.setText("RAZEM: " + cartService.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+            totalPriceSpan.setText("RAZEM: " + cartService.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         }
     }
 
@@ -116,11 +116,11 @@ public class CartView extends VerticalLayout {
         productName.getStyle().set("min-width", "200px");
 
         // Cena jednostkowa
-        Span productPrice = new Span(product.getPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+        Span productPrice = new Span(product.getPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         productPrice.getStyle().set("color", "#666");
         productPrice.getStyle().set("min-width", "100px");
 
-        // Kontrolki ilosci
+        // Kontrolki ilości
         HorizontalLayout quantityControls = new HorizontalLayout();
         quantityControls.setAlignItems(Alignment.CENTER);
         quantityControls.setSpacing(false);
@@ -145,16 +145,16 @@ public class CartView extends VerticalLayout {
 
         // Suma za pozycje
         BigDecimal itemTotal = product.getPrice().multiply(BigDecimal.valueOf(quantity));
-        Span itemTotalPrice = new Span(itemTotal.setScale(2, RoundingMode.HALF_UP) + " zl");
+        Span itemTotalPrice = new Span(itemTotal.setScale(2, RoundingMode.HALF_UP) + " zł");
         itemTotalPrice.getStyle().set("font-weight", "bold");
         itemTotalPrice.getStyle().set("color", "#2e7d32");
         itemTotalPrice.getStyle().set("min-width", "100px");
 
-        // Przycisk usun
+        // Przycisk usuń
         Button removeButton = new Button(new Icon(VaadinIcon.TRASH), e -> {
             cartService.removeFromCart(product);
             updateCartDisplay();
-            Notification.show("Usunieto: " + product.getName(), 2000, Notification.Position.BOTTOM_CENTER);
+            Notification.show("Usunięto: " + product.getName(), 2000, Notification.Position.BOTTOM_CENTER);
         });
         removeButton.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
 

@@ -26,7 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 @Route("zamowienie-potwierdzone")
-@PageTitle("Potwierdzenie zamowienia - Supplement Shop")
+@PageTitle("Potwierdzenie zamówienia - Supplement Shop")
 @PermitAll
 public class OrderConfirmationView extends VerticalLayout implements HasUrlParameter<Long> {
 
@@ -44,7 +44,7 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
         Optional<Order> orderOpt = orderService.getOrderById(orderId);
         
         if (orderOpt.isEmpty()) {
-            add(new H1("Zamowienie nie znalezione"));
+            add(new H1("Zamówienie nie znalezione"));
             return;
         }
 
@@ -58,11 +58,11 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
         checkIcon.setColor("#4caf50");
         add(checkIcon);
 
-        H1 title = new H1("Dziekujemy za zamowienie!");
+        H1 title = new H1("Dziękujemy za zamówienie!");
         title.getStyle().set("color", "#4caf50");
         add(title);
 
-        Paragraph orderNumber = new Paragraph("Numer zamowienia: #" + order.getId());
+        Paragraph orderNumber = new Paragraph("Numer zamówienia: #" + order.getId());
         orderNumber.getStyle().set("font-size", "1.3em");
         orderNumber.getStyle().set("font-weight", "bold");
         add(orderNumber);
@@ -74,7 +74,7 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
         detailsLayout.getStyle().set("border-radius", "8px");
         detailsLayout.getStyle().set("padding", "20px");
 
-        detailsLayout.add(new H3("Szczegoly zamowienia"));
+        detailsLayout.add(new H3("Szczegóły zamówienia"));
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
         detailsLayout.add(new Paragraph("Data: " + order.getOrderDate().format(formatter)));
@@ -88,7 +88,7 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
             
             Span itemName = new Span(item.getProduct().getName() + " x" + item.getQuantity());
             Span itemPrice = new Span(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
-                    .setScale(2, RoundingMode.HALF_UP) + " zl");
+                    .setScale(2, RoundingMode.HALF_UP) + " zł");
             
             itemRow.add(itemName, itemPrice);
             detailsLayout.add(itemRow);
@@ -103,7 +103,7 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
         
         Span totalLabel = new Span("RAZEM:");
         totalLabel.getStyle().set("font-weight", "bold");
-        Span totalPrice = new Span(order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+        Span totalPrice = new Span(order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         totalPrice.getStyle().set("font-weight", "bold");
         totalPrice.getStyle().set("color", "#2e7d32");
         
@@ -118,18 +118,18 @@ public class OrderConfirmationView extends VerticalLayout implements HasUrlParam
 
         String paymentDisplay = switch (order.getPaymentMethod()) {
             case "PRZELEW" -> "Przelew bankowy";
-            case "PRZY_ODBIORZE" -> "Platnosc przy odbiorze";
+            case "PRZY_ODBIORZE" -> "Płatność przy odbiorze";
             case "BLIK" -> "BLIK";
             default -> order.getPaymentMethod();
         };
-        detailsLayout.add(new Paragraph("Platnosc: " + paymentDisplay));
+        detailsLayout.add(new Paragraph("Płatność: " + paymentDisplay));
 
         add(detailsLayout);
 
         HorizontalLayout buttonsLayout = new HorizontalLayout();
         buttonsLayout.getStyle().set("margin-top", "20px");
 
-        Button ordersButton = new Button("Moje zamowienia", e -> UI.getCurrent().navigate("moje-zamowienia"));
+        Button ordersButton = new Button("Moje zamówienia", e -> UI.getCurrent().navigate("moje-zamowienia"));
         ordersButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         Button shopButton = new Button("Kontynuuj zakupy", e -> UI.getCurrent().navigate(""));

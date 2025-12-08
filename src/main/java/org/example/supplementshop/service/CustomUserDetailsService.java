@@ -10,9 +10,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
-/**
- * Serwis ladowania uzytkownikow dla Spring Security.
- */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
@@ -25,7 +22,12 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Nie znaleziono uzytkownika: " + email));
+                .orElseThrow(() -> new UsernameNotFoundException("Nie znaleziono użytkownika: " + email));
+
+        // Sprawdź czy użytkownik jest zablokowany
+        if (user.isBlocked()) {
+            throw new UsernameNotFoundException("Konto użytkownika zostało zablokowane");
+        }
 
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),

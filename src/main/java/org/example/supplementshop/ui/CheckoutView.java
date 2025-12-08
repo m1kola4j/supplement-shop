@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @Route("zamowienie")
-@PageTitle("Zamowienie - Supplement Shop")
+@PageTitle("Zamówienie - Supplement Shop")
 @PermitAll
 public class CheckoutView extends VerticalLayout {
 
@@ -58,13 +58,13 @@ public class CheckoutView extends VerticalLayout {
 
         if (cartService.isEmpty()) {
             add(new H1("Koszyk jest pusty"));
-            Button backButton = new Button("Wroc do sklepu", e -> UI.getCurrent().navigate(""));
+            Button backButton = new Button("Wróć do sklepu", e -> UI.getCurrent().navigate(""));
             backButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             add(backButton);
             return;
         }
 
-        add(new H1("Skladanie zamowienia"));
+        add(new H1("Składanie zamówienia"));
 
         HorizontalLayout mainLayout = new HorizontalLayout();
         mainLayout.setWidth("100%");
@@ -93,13 +93,13 @@ public class CheckoutView extends VerticalLayout {
         H3 deliveryTitle = new H3("Dane dostawy");
         layout.add(deliveryTitle);
 
-        // Imie
-        firstNameField = new TextField("Imie");
+        // Imię
+        firstNameField = new TextField("Imię");
         firstNameField.setWidthFull();
         firstNameField.setRequired(true);
         firstNameField.setMinLength(2);
         firstNameField.setMaxLength(50);
-        firstNameField.setErrorMessage("Imie musi miec 2-50 znakow");
+        firstNameField.setErrorMessage("Imię musi mieć 2-50 znaków");
         firstNameField.getElement().setAttribute("autocomplete", "off");
         if (user != null) firstNameField.setValue(user.getFirstName());
 
@@ -109,7 +109,7 @@ public class CheckoutView extends VerticalLayout {
         lastNameField.setRequired(true);
         lastNameField.setMinLength(2);
         lastNameField.setMaxLength(50);
-        lastNameField.setErrorMessage("Nazwisko musi miec 2-50 znakow");
+        lastNameField.setErrorMessage("Nazwisko musi mieć 2-50 znaków");
         lastNameField.getElement().setAttribute("autocomplete", "off");
         if (user != null) lastNameField.setValue(user.getLastName());
 
@@ -123,7 +123,7 @@ public class CheckoutView extends VerticalLayout {
         streetField.setRequired(true);
         streetField.setMinLength(5);
         streetField.setMaxLength(100);
-        streetField.setErrorMessage("Podaj poprawny adres (min. 5 znakow)");
+        streetField.setErrorMessage("Podaj poprawny adres (min. 5 znaków)");
         streetField.getElement().setAttribute("autocomplete", "off");
         layout.add(streetField);
 
@@ -132,7 +132,7 @@ public class CheckoutView extends VerticalLayout {
         cityField.setRequired(true);
         cityField.setMinLength(2);
         cityField.setMaxLength(50);
-        cityField.setErrorMessage("Podaj nazwe miasta");
+        cityField.setErrorMessage("Podaj nazwę miasta");
         cityField.getElement().setAttribute("autocomplete", "off");
 
         // Kod pocztowy
@@ -161,20 +161,20 @@ public class CheckoutView extends VerticalLayout {
         layout.add(phoneField);
 
         // Uwagi
-        notesField = new TextArea("Uwagi do zamowienia (opcjonalne)");
+        notesField = new TextArea("Uwagi do zamówienia (opcjonalne)");
         notesField.setWidthFull();
         notesField.setMaxLength(500);
         notesField.getElement().setAttribute("autocomplete", "off");
         layout.add(notesField);
 
-        H3 paymentTitle = new H3("Metoda platnosci");
+        H3 paymentTitle = new H3("Metoda płatności");
         layout.add(paymentTitle);
 
         paymentMethod = new RadioButtonGroup<>();
         paymentMethod.setItems("PRZELEW", "PRZY_ODBIORZE", "BLIK");
         paymentMethod.setItemLabelGenerator(item -> switch (item) {
             case "PRZELEW" -> "Przelew bankowy";
-            case "PRZY_ODBIORZE" -> "Platnosc przy odbiorze (+5 zl)";
+            case "PRZY_ODBIORZE" -> "Płatność przy odbiorze (+5 zł)";
             case "BLIK" -> "BLIK";
             default -> item;
         });
@@ -191,7 +191,7 @@ public class CheckoutView extends VerticalLayout {
         layout.getStyle().set("border", "1px solid #ddd");
         layout.getStyle().set("border-radius", "8px");
 
-        H3 summaryTitle = new H3("Podsumowanie zamowienia");
+        H3 summaryTitle = new H3("Podsumowanie zamówienia");
         layout.add(summaryTitle);
 
         Map<Product, Integer> items = cartService.getCartItems();
@@ -205,7 +205,7 @@ public class CheckoutView extends VerticalLayout {
             itemRow.setJustifyContentMode(JustifyContentMode.BETWEEN);
 
             Span itemName = new Span(product.getName() + " x" + quantity);
-            Span itemPrice = new Span(itemTotal.setScale(2, RoundingMode.HALF_UP) + " zl");
+            Span itemPrice = new Span(itemTotal.setScale(2, RoundingMode.HALF_UP) + " zł");
             itemPrice.getStyle().set("font-weight", "bold");
 
             itemRow.add(itemName, itemPrice);
@@ -222,7 +222,7 @@ public class CheckoutView extends VerticalLayout {
         totalLabel.getStyle().set("font-weight", "bold");
         totalLabel.getStyle().set("font-size", "1.2em");
         
-        Span totalPrice = new Span(cartService.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+        Span totalPrice = new Span(cartService.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         totalPrice.getStyle().set("font-weight", "bold");
         totalPrice.getStyle().set("font-size", "1.2em");
         totalPrice.getStyle().set("color", "#2e7d32");
@@ -230,13 +230,13 @@ public class CheckoutView extends VerticalLayout {
         totalRow.add(totalLabel, totalPrice);
         layout.add(totalRow);
 
-        Button submitButton = new Button("Zloz zamowienie", e -> submitOrder());
+        Button submitButton = new Button("Złóż zamówienie", e -> submitOrder());
         submitButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_LARGE);
         submitButton.setWidthFull();
         submitButton.getStyle().set("margin-top", "20px");
         layout.add(submitButton);
 
-        Button cancelButton = new Button("Wroc do koszyka", e -> UI.getCurrent().navigate("koszyk"));
+        Button cancelButton = new Button("Wróć do koszyka", e -> UI.getCurrent().navigate("koszyk"));
         cancelButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         cancelButton.setWidthFull();
         layout.add(cancelButton);
@@ -245,7 +245,7 @@ public class CheckoutView extends VerticalLayout {
     }
 
     private void submitOrder() {
-        // Walidacja pol
+        // Walidacja pól
         boolean hasErrors = false;
         
         if (firstNameField.isEmpty() || firstNameField.getValue().length() < 2) {
@@ -293,7 +293,7 @@ public class CheckoutView extends VerticalLayout {
         }
         
         if (hasErrors) {
-            Notification.show("Popraw bledy w formularzu!", 3000, Notification.Position.MIDDLE)
+            Notification.show("Popraw błędy w formularzu!", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
@@ -303,7 +303,7 @@ public class CheckoutView extends VerticalLayout {
             Optional<User> userOpt = userService.findByEmail(email);
             
             if (userOpt.isEmpty()) {
-                Notification.show("Blad: uzytkownik nie znaleziony", 3000, Notification.Position.MIDDLE)
+                Notification.show("Błąd: użytkownik nie znaleziony", 3000, Notification.Position.MIDDLE)
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
                 return;
             }
@@ -328,7 +328,7 @@ public class CheckoutView extends VerticalLayout {
             UI.getCurrent().navigate("zamowienie-potwierdzone/" + order.getId());
 
         } catch (Exception e) {
-            Notification.show("Blad podczas skladania zamowienia: " + e.getMessage(), 
+            Notification.show("Błąd podczas składania zamówienia: " + e.getMessage(), 
                     3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }

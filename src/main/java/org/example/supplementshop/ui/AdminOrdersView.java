@@ -27,7 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Route("admin/zamowienia")
-@PageTitle("Zamowienia - Panel Admina")
+@PageTitle("Zamówienia - Panel Admina")
 @RolesAllowed("ADMIN")
 public class AdminOrdersView extends VerticalLayout {
 
@@ -48,9 +48,9 @@ public class AdminOrdersView extends VerticalLayout {
         header.setJustifyContentMode(JustifyContentMode.BETWEEN);
         header.setAlignItems(Alignment.CENTER);
 
-        H1 title = new H1("Zarzadzanie zamowieniami");
+        H1 title = new H1("Zarządzanie zamówieniami");
 
-        Button backButton = new Button("Wroc", new Icon(VaadinIcon.ARROW_LEFT));
+        Button backButton = new Button("Wróć", new Icon(VaadinIcon.ARROW_LEFT));
         backButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("admin")));
 
         header.add(title, backButton);
@@ -65,7 +65,7 @@ public class AdminOrdersView extends VerticalLayout {
         statusFilter.setValue("WSZYSTKIE");
         statusFilter.addValueChangeListener(e -> refreshGrid());
 
-        Button refreshButton = new Button("Odswiez", new Icon(VaadinIcon.REFRESH));
+        Button refreshButton = new Button("Odśwież", new Icon(VaadinIcon.REFRESH));
         refreshButton.addClickListener(e -> refreshGrid());
 
         filtersLayout.add(statusFilter, refreshButton);
@@ -143,7 +143,7 @@ public class AdminOrdersView extends VerticalLayout {
             return status;
         }).setHeader("Status").setWidth("130px").setFlexGrow(0);
 
-        grid.addColumn(order -> order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl")
+        grid.addColumn(order -> order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł")
                 .setHeader("Kwota")
                 .setWidth("100px")
                 .setFlexGrow(0);
@@ -155,12 +155,12 @@ public class AdminOrdersView extends VerticalLayout {
             Button detailsButton = new Button(new Icon(VaadinIcon.EYE));
             detailsButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
             detailsButton.addClickListener(e -> showOrderDetails(order));
-            detailsButton.getElement().setAttribute("title", "Szczegoly");
+            detailsButton.getElement().setAttribute("title", "Szczegóły");
 
             Button statusButton = new Button(new Icon(VaadinIcon.EDIT));
             statusButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
             statusButton.addClickListener(e -> showStatusDialog(order));
-            statusButton.getElement().setAttribute("title", "Zmien status");
+            statusButton.getElement().setAttribute("title", "Zmień status");
 
             actions.add(detailsButton, statusButton);
             return actions;
@@ -182,7 +182,7 @@ public class AdminOrdersView extends VerticalLayout {
 
     private void showOrderDetails(Order order) {
         Dialog dialog = new Dialog();
-        dialog.setHeaderTitle("Zamowienie #" + order.getId());
+        dialog.setHeaderTitle("Zamówienie #" + order.getId());
         dialog.setWidth("600px");
 
         VerticalLayout content = new VerticalLayout();
@@ -202,13 +202,13 @@ public class AdminOrdersView extends VerticalLayout {
 
             Span itemName = new Span(item.getProduct().getName() + " x" + item.getQuantity());
             Span itemPrice = new Span(item.getPrice().multiply(java.math.BigDecimal.valueOf(item.getQuantity()))
-                    .setScale(2, RoundingMode.HALF_UP) + " zl");
+                    .setScale(2, RoundingMode.HALF_UP) + " zł");
 
             itemRow.add(itemName, itemPrice);
             content.add(itemRow);
         }
 
-        Paragraph total = new Paragraph("RAZEM: " + order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zl");
+        Paragraph total = new Paragraph("RAZEM: " + order.getTotalPrice().setScale(2, RoundingMode.HALF_UP) + " zł");
         total.getStyle().set("font-weight", "bold");
         total.getStyle().set("font-size", "1.2em");
         content.add(total);
@@ -226,11 +226,11 @@ public class AdminOrdersView extends VerticalLayout {
 
         String paymentDisplay = switch (order.getPaymentMethod()) {
             case "PRZELEW" -> "Przelew bankowy";
-            case "PRZY_ODBIORZE" -> "Platnosc przy odbiorze";
+            case "PRZY_ODBIORZE" -> "Płatność przy odbiorze";
             case "BLIK" -> "BLIK";
             default -> order.getPaymentMethod();
         };
-        content.add(new Paragraph("Platnosc: " + paymentDisplay));
+        content.add(new Paragraph("Płatność: " + paymentDisplay));
 
         dialog.add(content);
 
@@ -242,7 +242,7 @@ public class AdminOrdersView extends VerticalLayout {
 
     private void showStatusDialog(Order order) {
         Dialog dialog = new Dialog();
-        dialog.setHeaderTitle("Zmien status zamowienia #" + order.getId());
+        dialog.setHeaderTitle("Zmień status zamówienia #" + order.getId());
         dialog.setWidth("400px");
 
         VerticalLayout content = new VerticalLayout();

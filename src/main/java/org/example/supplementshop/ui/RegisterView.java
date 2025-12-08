@@ -32,11 +32,11 @@ public class RegisterView extends VerticalLayout {
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
 
-    private final TextField firstName = new TextField("Imie");
+    private final TextField firstName = new TextField("Imię");
     private final TextField lastName = new TextField("Nazwisko");
     private final EmailField email = new EmailField("Email");
-    private final PasswordField password = new PasswordField("Haslo");
-    private final PasswordField confirmPassword = new PasswordField("Potwierdz haslo");
+    private final PasswordField password = new PasswordField("Hasło");
+    private final PasswordField confirmPassword = new PasswordField("Potwierdź hasło");
 
     public RegisterView(UserService userService, AuthenticationManager authenticationManager) {
         this.userService = userService;
@@ -65,11 +65,11 @@ public class RegisterView extends VerticalLayout {
         confirmPassword.setRequired(true);
         confirmPassword.setWidthFull();
 
-        Button registerButton = new Button("Zarejestruj sie", e -> register());
+        Button registerButton = new Button("Zarejestruj się", e -> register());
         registerButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         registerButton.setWidthFull();
 
-        Anchor loginLink = new Anchor("login", "Masz juz konto? Zaloguj sie");
+        Anchor loginLink = new Anchor("login", "Masz już konto? Zaloguj się");
         loginLink.getStyle().set("margin-top", "10px");
 
         add(
@@ -87,19 +87,19 @@ public class RegisterView extends VerticalLayout {
     private void register() {
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || 
             password.isEmpty() || confirmPassword.isEmpty()) {
-            Notification.show("Wypelnij wszystkie pola", 3000, Notification.Position.MIDDLE)
+            Notification.show("Wypełnij wszystkie pola", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
 
         if (!password.getValue().equals(confirmPassword.getValue())) {
-            Notification.show("Hasla nie sa identyczne", 3000, Notification.Position.MIDDLE)
+            Notification.show("Hasła nie są identyczne", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
 
         if (password.getValue().length() < 6) {
-            Notification.show("Haslo musi miec minimum 6 znakow", 3000, Notification.Position.MIDDLE)
+            Notification.show("Hasło musi mieć minimum 6 znaków", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
