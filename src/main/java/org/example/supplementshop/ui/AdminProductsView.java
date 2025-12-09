@@ -5,6 +5,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -18,12 +19,16 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.StreamResource;
 import jakarta.annotation.security.RolesAllowed;
 import org.example.supplementshop.model.Product;
+import org.example.supplementshop.service.ExportService;
 import org.example.supplementshop.service.ProductService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,11 +38,13 @@ import java.util.stream.Collectors;
 public class AdminProductsView extends VerticalLayout {
 
     private final ProductService productService;
+    private final ExportService exportService;
     private Grid<Product> grid;
     private ComboBox<String> categoryFilter;
 
-    public AdminProductsView(ProductService productService) {
+    public AdminProductsView(ProductService productService, ExportService exportService) {
         this.productService = productService;
+        this.exportService = exportService;
 
         setSizeFull();
         setPadding(true);
@@ -51,6 +58,11 @@ public class AdminProductsView extends VerticalLayout {
         H1 title = new H1("Zarządzanie produktami");
 
         HorizontalLayout buttons = new HorizontalLayout();
+        buttons.setAlignItems(Alignment.CENTER);
+        
+        // Przyciski eksportu
+        Anchor jsonExport = createJsonExportLink();
+        Anchor csvExport = createCsvExportLink();
         
         Button addButton = new Button("Dodaj produkt", new Icon(VaadinIcon.PLUS));
         addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -59,7 +71,7 @@ public class AdminProductsView extends VerticalLayout {
         Button backButton = new Button("Wróć", new Icon(VaadinIcon.ARROW_LEFT));
         backButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("admin")));
 
-        buttons.add(addButton, backButton);
+        buttons.add(jsonExport, csvExport, addButton, backButton);
         header.add(title, buttons);
         add(header);
 
@@ -80,6 +92,36 @@ public class AdminProductsView extends VerticalLayout {
 
         refreshCategories();
         refreshGrid();
+    }
+
+    private Anchor createJsonExportLink() {
+        String filename = "produkty_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm")) + ".json";
+        StreamResource resource = new StreamResource(filename, exportService::exportProductsToJson);
+        resource.setContentType("application/json");
+        resource.setCacheTime(0);
+        
+        Anchor anchor = new Anchor(resource, "");
+        Button jsonButton = new Button("Eksportuj JSON", new Icon(VaadinIcon.DOWNLOAD));
+        jsonButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
+        anchor.add(jsonButton);
+        anchor.getElement().setAttribute("download", true);
+        
+        return anchor;
+    }
+
+    private Anchor createCsvExportLink() {
+        String filename = "produkty_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm")) + ".csv";
+        StreamResource resource = new StreamResource(filename, exportService::exportProductsToCsv);
+        resource.setContentType("text/csv");
+        resource.setCacheTime(0);
+        
+        Anchor anchor = new Anchor(resource, "");
+        Button csvButton = new Button("Eksportuj CSV", new Icon(VaadinIcon.DOWNLOAD_ALT));
+        csvButton.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+        anchor.add(csvButton);
+        anchor.getElement().setAttribute("download", true);
+        
+        return anchor;
     }
 
     private void createGrid() {
