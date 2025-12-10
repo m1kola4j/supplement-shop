@@ -75,5 +75,6 @@ Projekt zawiera testy jednostkowe z użyciem Mockito oraz testy integracyjne z b
 
 ## Autor
 
-Mikołaj - 2024
+Mikołaj Kozłowski
+
 
